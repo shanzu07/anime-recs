@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Should I Watch? — An Anime Rec Counter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #14142B;
+    --ink-2: #1E1E3F;
+    --card: #24244A;
+    --gold: #E8B23D;
+    --coral: #E4572E;
+    --cream: #F3EFE6;
+    --muted: #9A98C2;
+    --line: #34345E;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ink);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(232, 178, 61, 0.07), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(228, 87, 46, 0.06), transparent 40%);
+    color: var(--cream);
+    font-family: 'Work Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 56px 24px 0;
+  }
+
+  header.hero {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--gold);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-size: 12px;
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: clamp(32px, 6vw, 54px);
+    line-height: 1.05;
+    margin: 0 0 14px;
+    letter-spacing: -0.01em;
+  }
+
+  h1 span { color: var(--coral); }
+
+  .sub {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .counter {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 28px;
+    margin-bottom: 40px;
+  }
+
+  .search-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: var(--cream);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  input[type="text"]::placeholder { color: var(--muted); }
+  input[type="text"]:focus { border-color: var(--gold); }
+
+  button.go {
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    border-radius: 10px;
+    padding: 0 26px;
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+
+  button.go:hover { background: #f0c463; transform: translateY(-1px); }
+  button.go:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+
+  .filter-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    color: var(--cream);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.12s ease;
+  }
+
+  .chip:hover { border-color: var(--gold); }
+
+  .chip.active {
+    background: var(--coral);
+    border-color: var(--coral);
+    color: var(--cream);
+    font-weight: 600;
+  }
+
+  .chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .results-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    padding: 0 4px;
+  }
+
+  .results-header h2 {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 18px;
+    margin: 0;
+  }
+
+  .results-count {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .ticket {
+    position: relative;
+    background: var(--card);
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    gap: 18px;
+    align-items: center;
+  }
+
+  .ticket::before,
+  .ticket::after {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: var(--ink);
+    border-radius: 50%;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .ticket::before { left: -11px; }
+  .ticket::after { right: -11px; }
+
+  .ticket-num {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 28px;
+    color: var(--gold);
+    text-align: center;
+  }
+
+  .ticket-body h3 {
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 600;
+    font-size: 18px;
+    margin: 0 0 6px;
+  }
+
+  .ticket-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .ticket-genres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .tag {
+    font-size: 11px;
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: var(--muted);
+  }
+
+  .ticket-note {
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .ticket-score {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .score-num {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 22px;
+    color: var(--coral);
+    line-height: 1;
+  }
+
+  .score-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 60px 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    margin-top: 50px;
+  }
+
+  @media (max-width: 560px) {
+    .ticket { grid-template-columns: 40px 1fr; }
+    .ticket-score { grid-column: 1 / -1; text-align: left; display: flex; gap: 8px; align-items: baseline; }
+    .ticket-num { font-size: 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Rec Counter · No. 001</div>
+    <h1>What should you<br>watch <span>next?</span></h1>
+    <p class="sub">Tell it what you're in the mood for. It'll pull the best match from a hand-picked, hand-rated list.</p>
+  </header>
+
+  <div class="counter">
+    <div class="search-row">
+      <input type="text" id="searchInput" placeholder="Try 'dark and emotional' or a title...">
+      <button class="go" id="searchBtn">Find it</button>
+    </div>
+    <div class="filter-label">Or narrow by genre</div>
+    <div class="chips" id="genreChips"></div>
+  </div>
+
+  <div class="results-header">
+    <h2>Your matches</h2>
+    <div class="results-count" id="resultsCount"></div>
+  </div>
+
+  <div id="results"></div>
+</div>
+
+<footer>Built from a personally rated list · updated by hand, one anime at a time</footer>
+
+<script src="anime-data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
